@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>THIS PERSON IS BRAND</title>
+
+<style>
+body{
+  margin:0;
+  background:#05060a;
+  font-family:monospace;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* LOGIN FULL CENTER BIG */
+#loginBox{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:#000;
+  z-index:9999;
+  animation:fadeIn 1s;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+.login-title{
+  font-size:22px;
+  margin-bottom:20px;
+}
+
+/* INPUT STYLE FIXED */
+.inputBox{
+  position:relative;
+  margin:10px;
+}
+
+.inputBox input{
+  width:250px;
+  padding:12px;
+  background:#000;
+  border:2px solid cyan;
+  color:#0ff;
+  outline:none;
+  font-size:14px;
+}
+
+/* ANIMATED BORDER */
+.inputBox input:focus{
+  animation:borderGlow 1s infinite alternate;
+}
+
+@keyframes borderGlow{
+  from{box-shadow:0 0 5px cyan;}
+  to{box-shadow:0 0 15px magenta;}
+}
+
+/* EYE BUTTON */
+.eye{
+  position:absolute;
+  right:10px;
+  top:50%;
+  transform:translateY(-50%);
+  cursor:pointer;
+  color:#0ff;
+}
+
+/* LOGIN BUTTON */
+.login-btn{
+  padding:10px 25px;
+  border:2px solid cyan;
+  background:#000;
+  color:#0ff;
+  cursor:pointer;
+  animation:btnAnim 2s infinite alternate;
+}
+
+@keyframes btnAnim{
+  from{box-shadow:0 0 5px cyan;}
+  to{box-shadow:0 0 20px magenta;}
+}
+
+/* MAIN APP */
+#app{
+  display:none;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:10px;
+  border-bottom:2px solid cyan;
+}
+
+/* BUTTON ANIMATION */
+.btn{
+  padding:10px 20px;
+  margin:5px;
+  border:1px solid cyan;
+  background:#000;
+  color:#0ff;
+  cursor:pointer;
+  animation:btnAnim 2s infinite alternate;
+}
+
+/* UPLOAD */
+.upload{
+  text-align:center;
+  margin:10px;
+}
+
+/* PREVIEW */
+.preview{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+}
+
+.preview img{
+  width:120px;
+  border:2px solid cyan;
+}
+
+/* OUTPUT FIX */
+textarea{
+  width:100%;
+  height:300px;
+  font-size:17px;
+  background:#000;
+  color:#0ff;
+  white-space:pre;
+  border-top:2px solid cyan;
+  resize:none;
+}
+
+/* FOOTER */
+.footer{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  text-align:center;
+  padding:8px;
+  font-size:12px;
+}
+
+.side{
+  position:fixed;
+  bottom:10px;
+}
+
+.left{left:10px;}
+.right{right:10px;}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div class="login-title">THIS PERSON IS BRAND</div>
+
+  <div class="inputBox">
+    <input id="user" placeholder="Enter Username">
+  </div>
+
+  <div class="inputBox">
+    <input id="pass" type="password" placeholder="Enter Password">
+    <span class="eye" onclick="togglePass()">👁</span>
+  </div>
+
+  <button class="login-btn" onclick="login()">LOGIN</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<div class="header">
+  <h2>THIS PERSON IS BRAND</h2>
+</div>
+
+<div class="upload">
+  <button class="btn" onclick="file.click()">Upload Images</button>
+  <input type="file" id="file" multiple hidden>
+</div>
+
+<div class="preview" id="preview"></div>
+
+<div style="text-align:center">
+  <button class="btn" onclick="extract()">Extract</button>
+  <button class="btn" onclick="copy()">Copy</button>
+  <button class="btn" onclick="clearAll()">Delete</button>
+</div>
+
+<textarea id="output"></textarea>
+
+<div class="footer">
+  Developed By THIS PERSON IS BRAND
+</div>
+
+<div class="side left">
+  <button class="btn" onclick="window.open('https://t.me/thispersonisbrand537')">Admin</button>
+</div>
+
+<div class="side right">
+  <button class="btn" onclick="window.open('https://t.me/onlykopzone5371')">Channel</button>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+<script>
+
+/* LOGIN FIX */
+function login(){
+  let u = document.getElementById("user").value.trim();
+  let p = document.getElementById("pass").value.trim();
+
+  if(u === "thispersonisbrand" && p === "537"){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("app").style.display="block";
+  }else{
+    alert("Wrong Login ❌");
+  }
+}
+
+/* PASSWORD SHOW */
+function togglePass(){
+  let p = document.getElementById("pass");
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+/* FILE */
+let files=[];
+file.onchange = function(){
+  files = Array.from(this.files).slice(0,10);
+  preview.innerHTML="";
+  files.forEach(f=>{
+    let img=document.createElement("img");
+    img.src=URL.createObjectURL(f);
+    preview.appendChild(img);
+  });
+}
+
+/* OCR */
+async function extract(){
+  if(files.length==0) return alert("Upload image");
+
+  output.value="Processing...";
+
+  let text="";
+  for(let f of files){
+    let r=await Tesseract.recognize(f,'eng+ben',{
+      tessedit_pageseg_mode:6
+    });
+    text += r.data.text + "\n\n";
+  }
+
+  output.value=text;
+}
+
+/* COPY */
+function copy(){
+  output.select();
+  document.execCommand("copy");
+}
+
+/* DELETE */
+function clearAll(){
+  output.value="";
+  preview.innerHTML="";
+  files=[];
+}
+
+</script>
+
+</body>
+</html>
